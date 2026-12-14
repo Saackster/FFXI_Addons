@@ -1,6 +1,6 @@
 # HGather — native VanaCore
 
-Version 2.3.1-review includes automatic public-site pricing for unpriced acquired items and gathering statistics.
+Version 2.3.2-review includes automatic public-site pricing for unpriced acquired items, gathering statistics and scrolling lists.
 See `STAFF-REVIEW.md` for the exact network behavior, controls and verification limits.
 
 Native gathering journal using `vana.on`, `vana.game`, `vana.gamedata`, `vana.settings`, and `vana.imgui`.
@@ -27,6 +27,8 @@ Import happens once per character; subsequent native reloads preserve the native
 Native settings and runs: `settings/addons/hgather-vanacore/<Character>/settings.json`.
 The journal automatically grows and shrinks to fit each tab as rewards change, including stack-detail rows.
 It moves upward when needed to remain on screen. Lists taller than the screen retain scrolling.
+Use the mouse wheel over a long list or drag its visible scrollbar. Each tab keeps its own scroll position while loaded;
+the header, activity buttons and total/gil-per-hour footer stay outside the scrolling area.
 The header minimize button collapses the journal into a slim movable bar with the active tab, total value and gil/hour.
 Use the bar's plus button to restore it, or `/hgather minimize` and `/hgather restore`.
 Tracking continues while minimized, including Hunt when Hunt is the selected tab. Minimized state is saved per character.

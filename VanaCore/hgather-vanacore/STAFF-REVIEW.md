@@ -1,4 +1,4 @@
-# HGather 2.3.1-review — automatic missing-item valuation and gathering statistics
+# HGather 2.3.2-review — automatic missing-item valuation and gathering statistics
 
 This is a review candidate, not a claim of CatsEyeXI staff approval. The installed addon was not replaced when this ZIP was built.
 
@@ -8,6 +8,8 @@ This revision adds display-only item-share percentages to gathering/fishing, and
 Item share uses recorded quantities across the current activity, including unpriced items and name aliases. Split Vendor/AH
 rows share the same item percentage. It does not present these as monster drop rates, and Hunt does not show them.
 There are no additional requests or gameplay actions for these statistics.
+Long lists use an explicit scrolling area with a visible overflow scrollbar and separate per-tab scroll positions.
+This display change adds no network requests or gameplay actions.
 
 When a gathering, fishing or hunting result records an item with no configured price, queue a public website lookup by item ID. Recalculate the existing run's estimated loot value when the result arrives. Previously recorded unpriced rewards are also checked after loading. Hunt continues to require Hunt as the selected tab; minimizing its display does not stop tracking.
 

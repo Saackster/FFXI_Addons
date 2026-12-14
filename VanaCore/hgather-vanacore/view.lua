@@ -180,7 +180,11 @@ function V.draw(d,environment,save)
         end
         local footer=y+h-S(70)
         imgui.SetCursorScreenPos({x+S(16),y+S(128)})
-        if imgui.BeginChild('##hgather_items',{w-S(32),h-S(212)},0,128) then
+        local body_height=S(V.content_height(d.ui.tab,groups)+8)
+        local viewport_height=math.max(S(30),h-S(212))
+        local scroll_flags=128+(body_height>viewport_height and 16384 or 0)
+        imgui.SetNextWindowContentSize({0,body_height})
+        if imgui.BeginChild('##hgather_items_'..d.ui.tab,{w-S(32),viewport_height},0,scroll_flags) then
             local cx,cy=imgui.GetCursorScreenPos()
             local contentY=cy
             local childDL=imgui.GetWindowDrawList();local cw=w-S(46)
