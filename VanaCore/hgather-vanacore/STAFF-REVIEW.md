@@ -1,4 +1,4 @@
-# HGather 2.3.2-review — automatic missing-item valuation and gathering statistics
+# HGather 2.3.3-review — automatic missing-item valuation and gathering statistics
 
 This is a review candidate, not a claim of CatsEyeXI staff approval. The installed addon was not replaced when this ZIP was built.
 
@@ -10,6 +10,9 @@ rows share the same item percentage. It does not present these as monster drop r
 There are no additional requests or gameplay actions for these statistics.
 Long lists use an explicit scrolling area with a visible overflow scrollbar and separate per-tab scroll positions.
 This display change adds no network requests or gameplay actions.
+Settings now includes a per-character Vendor cutoff slider from 0 to 10,000 gil (default 500). Changes commit on release
+and recalculate existing recorded rewards from bundled/cached metadata without additional HTTP requests. Zero disables
+the cutoff; normal Vendor-versus-market comparisons remain. Manual prices and one-gil item overrides are retained.
 
 When a gathering, fishing or hunting result records an item with no configured price, queue a public website lookup by item ID. Recalculate the existing run's estimated loot value when the result arrives. Previously recorded unpriced rewards are also checked after loading. Hunt continues to require Hunt as the selected tab; minimizing its display does not stop tracking.
 
@@ -33,7 +36,7 @@ No farming, targeting, movement, combat, bidding, buying, selling, lotting, pass
 
 Use up to the latest five completed single sales and independently the latest five completed stack sales, ordered by sale timestamp; use fewer when fewer exist. Ignore current listings and the all-history displayed average.
 
-Vendor and stack size come from VanaCore's locally bundled server item metadata; the Vendor page is the fallback when that metadata is absent. Force Vendor valuation only when the single average and stack average per item are both below 500 gil (single average alone for unstackable items). Otherwise use the better Vendor/single value for leftovers, and better Vendor/whole-stack value for complete stacks. Confirmed empty stack histories use a labeled single-price fallback. Existing one-gil overrides remain configured and therefore never trigger lookups.
+Vendor and stack size come from VanaCore's locally bundled server item metadata; the Vendor page is the fallback when that metadata is absent. Force Vendor valuation only when the single average and stack average per item are both below the configured cutoff (500 gil by default) (single average alone for unstackable items). Otherwise use the better Vendor/single value for leftovers, and better Vendor/whole-stack value for complete stacks. Confirmed empty stack histories use a labeled single-price fallback. Existing one-gil overrides remain configured and therefore never trigger lookups.
 
 Acquisitions are pooled by item ID, including name aliases. Cached fetched records include averages, available sale counts, selected price sources, Vendor source and a timestamp. Counts, rewards, UI state and elapsed run time are not replaced by fetching prices. Manual price values set during an active lookup remain intact.
 

@@ -18,6 +18,25 @@ local function index_names()
     end
 end
 index_names()
+function M.threshold(d)
+    local n=tonumber(d.vendor_threshold)
+    if not n or n~=n or n<0 or n==math.huge then return 500 end
+    return math.floor(n)
+end
+function M.market_prices(vendor,single,stack,size,threshold)
+    threshold=threshold or 500
+    local bothLow=single~=nil and single<threshold and (size==1 or (stack~=nil and stack/size<threshold))
+    local sp,sb=vendor,'vendor'
+    if not bothLow and single and single>vendor then sp,sb=single,'auction' end
+    local tp,tb,method=sp*size,sb,'single_fallback'
+    if bothLow then tp,tb,method=vendor*size,'vendor','last5'
+    elseif size>1 and stack~=nil then tp,tb,method=math.max(vendor*size,stack),stack>vendor*size and 'auction' or 'vendor','last5' end
+    return sp,sb,tp,tb,method
+end
+local function manual(d,field,names)
+    for _,name in ipairs(names) do if d.manual_prices and d.manual_prices[field..':'..name] then return true end end
+    return false
+end
 function M.apply_price_update(d,force)
     if not seed.revision or (d.price_revision==seed.revision and not force) then return false end
     d.stack_prices=d.stack_prices or {}
@@ -36,11 +55,12 @@ end
 function M.set_price(d,name,value,is_stack)
     local field=is_stack and 'stack_prices' or 'prices'
     d[field]=d[field] or {}
+    d.manual_prices=d.manual_prices or {}
     name=name:lower()
     local id=(d.fetched_names or {})[name] or name_ids[name]
     local record=id and ((d.fetched_prices or {})[tostring(id)] or seed[id])
-    if record then for _,alias in ipairs(record.names) do d[field][alias]=value end
-    else d[field][name]=value end
+    if record then for _,alias in ipairs(record.names) do d[field][alias]=value;d.manual_prices[field..':'..alias]=true end
+    else d[field][name]=value;d.manual_prices[field..':'..name]=true end
 end
 function M.reload_prices(d,path)
     local chunk,why=loadfile(path)
@@ -55,6 +75,10 @@ function M.reload_prices(d,path)
             if row.stack_price~=nil and (type(row.stack_price)~='number' or row.stack_price<0 or row.stack_price~=row.stack_price or row.stack_price==math.huge) then return nil,'Invalid stack price' end
             if row.stack_size~=nil and (type(row.stack_size)~='number' or row.stack_size<1 or row.stack_size%1~=0) then return nil,'Invalid stack size' end
             if row.stack_basis~=nil and row.stack_basis~='vendor' and row.stack_basis~='auction' then return nil,'Invalid stack price source' end
+            for _,field in ipairs({'vendor','single_average','stack_average'}) do
+                local value=row[field]
+                if value~=nil and (type(value)~='number' or value<0 or value~=value or value==math.huge) then return nil,'Invalid market metadata' end
+            end
             for _,name in ipairs(row.names) do if type(name)~='string' then return nil,'Invalid item alias' end end
         elseif id~='revision' then return nil,'Unexpected prices metadata' end
     end
@@ -66,7 +90,7 @@ function M.defaults()
     local d = {schema=3, imported=false, prices={}, stack_prices={}, fetched_prices={},fetched_names={},auto_price_failures={},auto_fetch=true,elapsed=0, started=false,
         ui={shown=true,minimized=false,scale=1,width=460,tab='digging',theme='aurora',opacity=1},
         dig_skill=100,skill_gained=0,costs={greens=62,pickaxe=120,sickle=400,hatchet=300},
-        subtract_costs=false,runs={}}
+        subtract_costs=false,vendor_threshold=500,manual_prices={},runs={}}
     for _, m in ipairs(M.modes) do d.runs[m.id]={tries=0,items=0,breaks=0,monsters=0,kills=0,steals=0,gil=0,rewards={}} end
     return d
 end
@@ -113,6 +137,10 @@ function M.price(d,name,item_id)
         for _,alias in ipairs(record.names) do if d.prices[alias]~=nil then price=d.prices[alias]; break end end
         if price==nil then price=record.price end
     end
+    if record and record.vendor~=nil and record.stack_method~='override' and (price==nil or price==record.price) and not manual(d,'prices',record.names) then
+        local selected,basis=M.market_prices(record.vendor,record.single_average,record.stack_average,record.stack_size or 1,M.threshold(d))
+        return selected,basis
+    end
     return tonumber(price), record and record.basis or (price and 'auction' or 'unpriced')
 end
 function M.rows(d,mode)
@@ -142,11 +170,16 @@ function M.rows(d,mode)
         if size<=1 or stack_price==nil then stacks=0 end
         local remainder=qty-stacks*size
         local stack_basis=record and record.stack_basis or basis
+        local stack_method=record and record.stack_method
+        if record and record.vendor~=nil and record.stack_method~='override' and (stack_price==nil or stack_price==record.stack_price) and not manual(d,'stack_prices',record.names) then
+            local _,_,selected,selected_basis,method=M.market_prices(record.vendor,record.single_average,record.stack_average,size,M.threshold(d))
+            stack_price,stack_basis,stack_method=selected,selected_basis,method
+        end
         local stack_row
         if stacks>0 then
             local value=stack_price*stacks
             stack_row={name=name,count=stacks*size,value=value,unit=stack_price/size,stacks=stacks,stack_size=size,
-                detail=string.format('%d stack%s of %d',stacks,stacks==1 and '' or 's',size)..(record.stack_method=='single_fallback' and ' (single-price fallback)' or ''),pricing_kind='stack'}
+                detail=string.format('%d stack%s of %d',stacks,stacks==1 and '' or 's',size)..(stack_method=='single_fallback' and ' (single-price fallback)' or ''),pricing_kind='stack'}
             groups[stack_basis][#groups[stack_basis]+1]=stack_row
             total=total+value
         end

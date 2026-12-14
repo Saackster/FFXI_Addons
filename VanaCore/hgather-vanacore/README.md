@@ -1,6 +1,6 @@
 # HGather — native VanaCore
 
-Version 2.3.2-review includes automatic public-site pricing for unpriced acquired items, gathering statistics and scrolling lists.
+Version 2.3.3-review includes configurable Vendor cutoff pricing, automatic missing-price lookups, gathering statistics and scrolling lists.
 See `STAFF-REVIEW.md` for the exact network behavior, controls and verification limits.
 
 Native gathering journal using `vana.on`, `vana.game`, `vana.gamedata`, `vana.settings`, and `vana.imgui`.
@@ -76,7 +76,10 @@ https://github.com/jolting32/HGather (reviewed at commit `54dc3da900df4f12a6656f
 Prices use up to the last five single sales and, independently, up to the last five whole-stack sales.
 Fewer than five sales use the available sales. Stack sizes come from CatsEyeXI item IDs.
 Complete stacks are valued at the stack rate; leftover singles use the better single-sale/Vendor value.
-Vendor is forced when both single and stack-per-item market averages are below 500 gil. Otherwise Vendor is still
+Settings includes a Vendor cutoff slider (0–10,000 gil, default 500), saved per character and applied on release.
+Changing it immediately revalues recorded rewards from bundled/cached market metadata without new HTTP requests or
+resetting the run. Zero disables the cutoff rule. Manual single/stack values and the four one-gil overrides remain intact.
+Vendor is forced when both single and stack-per-item market averages are below the configured cutoff. Otherwise Vendor is still
 used where it beats the applicable market sale price. If stack history is empty or a stack lookup is unavailable,
 a clearly labeled single-price fallback is used. Failed lookups are retained separately from confirmed empty history
 in the price audit. The four user-requested 1-gil item overrides remain in place.

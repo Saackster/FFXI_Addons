@@ -1,6 +1,6 @@
 addon.name='hgather-vanacore'
 addon.author='Hastega; native VanaCore port for Isaac'
-addon.version='2.3.2-review'
+addon.version='2.3.3-review'
 addon.desc='Native gathering journal with persistent runs, vendor/AH values and packet-based fishing.'
 
 if not vana or not vana.imgui then print('HGather needs VanaCore with native ImGui support.');return end

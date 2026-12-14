@@ -28,16 +28,8 @@ function A.average(history,stack)
     local sum=0;for i=1,count do sum=sum+sales[i].sale end
     return sum/count,count
 end
-function A.prices(vendor,single,stack,size)
-    local bothLow=single~=nil and single<500 and (size==1 or (stack~=nil and stack/size<500))
-    local sp,sb=vendor,'vendor'
-    if not bothLow and single and single>vendor then sp,sb=single,'auction' end
-    local tp,tb,method=sp*size,sb,'single_fallback'
-    if bothLow then tp,tb,method=vendor*size,'vendor','last5'
-    elseif size>1 and stack~=nil then
-        tp,tb,method=math.max(vendor*size,stack),stack>vendor*size and 'auction' or 'vendor','last5'
-    end
-    return sp,sb,tp,tb,method
+function A.prices(vendor,single,stack,size,threshold)
+    return Model.market_prices(vendor,single,stack,size,threshold)
 end
 function A.new(get_data,s)
     local self={queue={},jobs={},busy=false,next_at=0,generation=0,owner=nil,scan_at=0}
@@ -73,7 +65,7 @@ function A.new(get_data,s)
         for name in pairs(job.aliases) do names[#names+1]=name;if Model.price(d,name)==nil then any_unpriced=true end end
         table.sort(names)
         if any_unpriced then
-            local sp,sb,tp,tb,method=A.prices(job.vendor,job.single,job.stack,job.size)
+            local sp,sb,tp,tb,method=A.prices(job.vendor,job.single,job.stack,job.size,Model.threshold(d))
             local row={price=sp,basis=sb,stack_price=tp,stack_basis=tb,stack_size=job.size,
                 stack_method=method,names=names,single_average=job.single,stack_average=job.stack,
                 single_sales=job.single_count,stack_sales=job.stack_count or 0,checked_at=s.wall(),vendor=job.vendor,vendor_source=job.vendor_source}

@@ -207,7 +207,7 @@ function V.draw(d,environment,save)
     imgui.End();U.pop_theme();U.set_window_alpha(1)
 end
 function V.draw_settings(d,save)
-    local sw,sh=vana.ui.screen();local w,h=S(490),S(470)
+    local sw,sh=vana.ui.screen();local w,h=S(490),S(530)
     imgui.SetNextWindowPos({(sw-w)/2,(sh-h)/2},U.FIRST_USE_EVER)
     imgui.SetNextWindowSize({w,h},U.ALWAYS)
     U.push_theme()
@@ -238,8 +238,16 @@ function V.draw_settings(d,save)
         end
         local value,pressed=U.toggle(dl,'hg_subtract',x+S(24),y+S(292),'Subtract greens / broken tools',d.subtract_costs)
         if pressed then d.subtract_costs=value;save() end
-        U.text(dl,x+S(24),y+S(331),'Singles: /hgather price item name:gil',P.dim,F.text,12)
-        U.text(dl,x+S(24),y+S(354),'Stacks: /hgather stackprice item name:gil',P.dim,F.text,12)
+        U.text(dl,x+S(24),y+S(331),'Vendor cutoff',P.text,F.text,14)
+        if V.threshold_draft==nil or V.threshold_source~=Model.threshold(d) then
+            V.threshold_draft=Model.threshold(d);V.threshold_source=Model.threshold(d)
+        end
+        n,moved,released=U.slider(dl,'hg_threshold',x+S(160),y+S(340),S(215),V.threshold_draft,0,10000,'%.0fg')
+        if moved then V.threshold_draft=math.floor(n+.5) end
+        if released then d.vendor_threshold=V.threshold_draft;V.threshold_source=d.vendor_threshold;save() end
+        U.text(dl,x+S(24),y+S(366),'Both AH rates below cutoff use Vendor. 0 disables the cutoff.',P.dim,F.text,11)
+        U.text(dl,x+S(24),y+S(398),'Singles: /hgather price item name:gil',P.dim,F.text,12)
+        U.text(dl,x+S(24),y+S(421),'Stacks: /hgather stackprice item name:gil',P.dim,F.text,12)
         if U.button(dl,'hg_done',x+S(24),y+h-S(65),w-S(48),S(40),'Done',P.accent,'solid') then V.settings=false;save() end
     end
     imgui.End();U.pop_theme()
