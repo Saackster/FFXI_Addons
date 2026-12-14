@@ -2,6 +2,7 @@
 
 Version 2.3.3-review includes configurable Vendor cutoff pricing, automatic missing-price lookups, gathering statistics and scrolling lists.
 See `STAFF-REVIEW.md` for the exact network behavior, controls and verification limits.
+See [CHANGELOG.md](CHANGELOG.md) for release history and recent changes.
 
 Native gathering journal using `vana.on`, `vana.game`, `vana.gamedata`, `vana.settings`, and `vana.imgui`.
 The Aurora drawing kit and fonts are the ones used by the installed VanaCore Party Finder / Clawmark family.
