@@ -163,6 +163,12 @@ function M.rows(d,mode)
         end
         count=count+qty
     end
+    for _,rows in pairs(groups) do
+        for _,row in ipairs(rows) do
+            local key=(d.fetched_names or {})[row.name:lower()] or name_ids[row.name:lower()] or row.name:lower()
+            row.item_share=count>0 and merged[key].qty/count*100 or 0
+        end
+    end
     for _,rows in pairs(groups) do table.sort(rows,function(a,b) return a.name<b.name end) end
     return groups,total,count
 end

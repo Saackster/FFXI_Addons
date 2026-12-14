@@ -53,12 +53,13 @@ local function summary(dl,x,y,w,d,environment)
     else
         y=stat(dl,x,y,w,'Attempts',number(r.tries))
         y=stat(dl,x,y,w,'Items gathered',number(r.items),P.ok)
-        y=stat(dl,x,y,w,'Tools broken',number(r.breaks))
+        local break_rate=r.tries>0 and r.breaks/r.tries*100 or 0
+        y=stat(dl,x,y,w,'Tools broken',number(r.breaks)..string.format('  (%.1f%%)',break_rate))
         y=stat(dl,x,y,w,'Success rate',string.format('%.1f%%',accuracy))
     end
     return y+S(12)
 end
-local function item_section(dl,x,y,w,label,rows,color,icon)
+local function item_section(dl,x,y,w,label,rows,color,icon,show_share)
     local subtotal=0;for _,row in ipairs(rows) do subtotal=subtotal+row.value end
     U.panel(dl,x,y,w,S(36),P.card,1,S(9),U.mix(color,P.line,.65))
     dl:AddRectFilled({x+S(1),y+S(8)},{x+S(4),y+S(28)},U.u32(color),S(2))
@@ -68,15 +69,16 @@ local function item_section(dl,x,y,w,label,rows,color,icon)
     y=y+S(43)
     if #rows==0 then U.text(dl,x+S(12),y,'No items yet',P.faint,F.text,13);y=y+S(26) end
     for i,row in ipairs(rows) do
-        local row_height=row.detail and 42 or 27
+        local row_height=(row.detail or show_share) and 42 or 27
         if i%2==1 then dl:AddRectFilled({x,y-S(2)},{x+w,y+S(row_height-3)},U.u32(P.card,.48),S(5)) end
         local text=U.fit(row.name,F.text,14,w-S(155))
         U.text(dl,x+S(10),y,text,P.text,F.text,14)
         right(dl,x+w-S(103),y,'x'..number(row.count),P.dim,13,F.text)
         right(dl,x+w-S(10),y,row.unit and number(row.value)..'g' or 'unpriced',row.unit and P.ok or P.faint,14)
-        if row.detail then
-            local text=row.detail
+        if row.detail or show_share then
+            local text=row.detail or ''
             if row.pricing_kind=='stack' then text=text..string.format('  /  %.2fg each',row.unit) end
+            if show_share then text=string.format('Item share: %.1f%%',row.item_share or 0)..(text~='' and '  |  '..text or '') end
             U.text(dl,x+S(10),y+S(20),U.fit(text,F.text,10,w-S(20)),P.dim,F.text,10)
         end
         y=y+S(row_height)
@@ -90,7 +92,7 @@ function V.content_height(mode,groups)
         if key~='unpriced' or #rows>0 then
             height=height+57
             if #rows==0 then height=height+26 end
-            for _,row in ipairs(rows) do height=height+(row.detail and 42 or 27) end
+            for _,row in ipairs(rows) do height=height+((row.detail or mode~='hunting') and 42 or 27) end
         end
     end
     return height
@@ -183,9 +185,10 @@ function V.draw(d,environment,save)
             local contentY=cy
             local childDL=imgui.GetWindowDrawList();local cw=w-S(46)
             cy=summary(childDL,cx+S(5),cy,cw-S(10),d,environment)
-            cy=item_section(childDL,cx,cy,cw,'VENDOR  '..#groups.vendor,groups.vendor,P.warn,'store')
-            cy=item_section(childDL,cx,cy,cw,'AUCTION HOUSE  '..#groups.auction,groups.auction,P.accent2,'gavel')
-            if #groups.unpriced>0 then cy=item_section(childDL,cx,cy,cw,'NEEDS A PRICE',groups.unpriced,P.dim,'tag') end
+            local show_share=d.ui.tab~='hunting'
+            cy=item_section(childDL,cx,cy,cw,'VENDOR  '..#groups.vendor,groups.vendor,P.warn,'store',show_share)
+            cy=item_section(childDL,cx,cy,cw,'AUCTION HOUSE  '..#groups.auction,groups.auction,P.accent2,'gavel',show_share)
+            if #groups.unpriced>0 then cy=item_section(childDL,cx,cy,cw,'NEEDS A PRICE',groups.unpriced,P.dim,'tag',show_share) end
             imgui.SetCursorScreenPos({cx,contentY});imgui.Dummy({cw,cy-contentY})
         end
         imgui.EndChild()

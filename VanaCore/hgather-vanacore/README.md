@@ -1,6 +1,6 @@
 # HGather — native VanaCore
 
-Version 2.3.0-review includes automatic public-site pricing for unpriced acquired items.
+Version 2.3.1-review includes automatic public-site pricing for unpriced acquired items and gathering statistics.
 See `STAFF-REVIEW.md` for the exact network behavior, controls and verification limits.
 
 Native gathering journal using `vana.on`, `vana.game`, `vana.gamedata`, `vana.settings`, and `vana.imgui`.
@@ -53,6 +53,15 @@ Settings provide scale, opacity, Aurora/Ranger/Harvest colors, and subtraction o
 Drag the panel's empty header/background to move it. Long item lists scroll while the header and total stay visible.
 
 ## Tracking
+
+Gathering and fishing item rows show **Item share**: that item ID's recorded quantity divided by all recorded item quantities
+for the selected activity. This includes unpriced items and pools name aliases. When one item appears under both Vendor and
+Auction House, both rows show the same whole-item share. This describes the composition of your collected items, not the
+chance per attempt or a server drop-table probability. Hunt does not display these percentages.
+
+HELM's Tools broken row also shows broken tools divided by attempts, with 0% before any attempts.
+Statistics use the existing run and do not reset counts or change valuation. Inspired by the gathering percentages in
+https://github.com/jolting32/HGather (reviewed at commit `54dc3da900df4f12a6656f77243461696db5d1e9`).
 
 - Digging and HELM: native outgoing action events establish the attempt; incoming result text records its outcome.
   Item-use targets are resolved with native game APIs. Results do not depend on the visible tab.
